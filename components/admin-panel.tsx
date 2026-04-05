@@ -18,10 +18,10 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { clearAllData, toggleForm } from "@/globalStore/transactionSlice";
 import { TransactionForm } from "./transaction-form";
 import TransactionsTable from "./transactions-table";
+import { toast } from "sonner";
 
 export function AdminPanel() {
   const { role, isFormOpen } = useAppSelector((state) => state.transaction);
-  const [formOpen, setFormOpen] = useState(false);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const dispatch = useAppDispatch();
 
@@ -80,10 +80,15 @@ export function AdminPanel() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex justify-end gap-3">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => dispatch(clearAllData())}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              onClick={() => {
+                dispatch(clearAllData());
+                toast.success("All transactions cleared successfully", {
+                  position: "top-center"
+                });
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer">
               Clear All
             </AlertDialogAction>
           </div>

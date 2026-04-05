@@ -3,6 +3,8 @@ import { Roboto } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import GlobalProvider from "@/components/global-provider";
+import { Toaster } from "@/components/ui/sonner"
+
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -36,7 +38,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange>
           <GlobalProvider>{children}</GlobalProvider>
-          {/* <ModeToggle /> */}
+          <Toaster />
+
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,13 @@
-export type UserRole = "admin" | "viewer";
+import { TransactionInput } from "./schema";
 
+export type UserRole = "admin" | "viewer";
+export interface UserData {
+  role: UserRole;
+  isFormOpen: boolean;
+  isEditFormOpen: boolean;
+  transaction: (TransactionInput & { id: string })[];
+  activeFilters: ActiveFiltersType;
+}
 export type TransactionCategory =
   | "Groceries"
   | "Transportation"
@@ -10,6 +18,16 @@ export type TransactionCategory =
   | "Freelance"
   | "Investment"
   | "Other";
+
+
+  export interface ActiveFiltersType {
+    search: string;
+    categories: string[];
+    types: string[];
+    statuses: string[];
+    startDate: string;
+    endDate: string;
+  };
 
 //   export interface Transaction {
 //     date: string;

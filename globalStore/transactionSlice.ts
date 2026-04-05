@@ -1,24 +1,35 @@
 import { v4 as uuidv4 } from "uuid";
 
 import { TransactionInput } from "@/schema";
-import { UserRole } from "@/types";
+import { ActiveFiltersType, UserRole } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { applyFilters, loadFromStorage } from "./helperFtn";
+
 
 interface userData {
   role: UserRole;
   isFormOpen: boolean;
   isEditFormOpen: boolean;
-  allTransactions: (TransactionInput & { id: string })[];
   transaction: (TransactionInput & { id: string })[];
 
+  filteredTransaction: (TransactionInput & { id: string })[];
+  activeFilters: ActiveFiltersType;
 }
 
 const initialState: userData = {
   role: "viewer",
   isFormOpen: false,
   isEditFormOpen: false,
-  allTransactions: [],
-  transaction: []
+  transaction: loadFromStorage(),
+  filteredTransaction: loadFromStorage(),
+  activeFilters: {
+    search: "",
+    categories: [],
+    types: [],
+    statuses: [],
+    startDate: "",
+    endDate: ""
+  }
 };
 
 export const transactionSlice = createSlice({
@@ -34,110 +45,108 @@ export const transactionSlice = createSlice({
     },
     setTransaction: (state, action: PayloadAction<TransactionInput>) => {
       const newTransaction = { ...action.payload, id: uuidv4() };
-      state.allTransactions.push(newTransaction);
       state.transaction.push(newTransaction);
+      state.filteredTransaction = [...state.transaction];
+      localStorage.setItem("user", JSON.stringify(state.transaction));
     },
     setUpdateTransaction: (
       state,
       action: PayloadAction<TransactionInput & { id: string }>
     ) => {
-      state.allTransactions = state.allTransactions.map((transact) =>
-        transact.id === action.payload.id ? { ...action.payload } : transact
+      state.transaction = state.transaction.map((t) =>
+        t.id === action.payload.id ? { ...action.payload } : t
       );
-      state.transaction = state.transaction.map((transact) =>
-        transact.id === action.payload.id ? { ...action.payload } : transact
-      );
+      state.filteredTransaction = [...state.transaction];
+      localStorage.setItem("user", JSON.stringify(state.transaction));
     },
-
     EditFormModal: (state) => {
       state.isEditFormOpen = !state.isEditFormOpen;
     },
     deleteFtn: (state, action: PayloadAction<{ id: string }>) => {
-      state.allTransactions = state.allTransactions.filter(
-        (transact) => transact.id !== action.payload.id
-      );
       state.transaction = state.transaction.filter(
-        (transact) => transact.id !== action.payload.id
+        (t) => t.id !== action.payload.id
+      );
+      state.filteredTransaction = [...state.transaction];
+      localStorage.setItem("user", JSON.stringify(state.transaction));
+    },
+
+    SearchFtn: (state, action: PayloadAction<{ search: string }>) => {
+      state.activeFilters.search = action.payload.search;
+      state.filteredTransaction = applyFilters(
+        state.transaction,
+        state.activeFilters
       );
     },
-    filterByDateFtn: (
-      state,
-      action: PayloadAction<{ startDate: string; endDate: string }>
-    ) => {
-      const { startDate, endDate } = action.payload;
-      if (!startDate || !endDate) return;
 
-      const start = new Date(`${startDate}T00:00:00`);
-      const end = new Date(`${endDate}T23:59:59.999`);
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
-
-      state.transaction = state.allTransactions.filter((obj) => {
-        const date = new Date(obj.date);
-        if (Number.isNaN(date.getTime())) return false;
-        return date >= start && date <= end;
-      });
-    },
-    SearchFtn: (state, action: PayloadAction<{ search: string }>) => {
-      const search = action.payload.search.trim().toLowerCase();
-      if (!search) {
-        state.transaction = [...state.allTransactions];
-        return;
-      }
-
-      state.transaction = state.allTransactions.filter((obj) => {
-        const descriptionSearch = obj.description
-          .toLowerCase()
-          .includes(search);
-
-        return descriptionSearch;
-      });
-    },
     filterByCategoryFtn: (
       state,
       action: PayloadAction<{ category: string[] }>
     ) => {
-      const category = action.payload.category;
-      console.log(category, "kattty");
-      if (category.length === 0) {
-        state.transaction = [...state.allTransactions];
-        return;
-      }
-
-      state.transaction = state.allTransactions.filter((obj) => {
-        return category.includes(obj.category);
-      });
+      state.activeFilters.categories = action.payload.category;
+      state.filteredTransaction = applyFilters(
+        state.transaction,
+        state.activeFilters
+      );
     },
+
     filterByTypeFtn: (state, action: PayloadAction<{ type: string[] }>) => {
-      const type = action.payload.type;
-      console.log(type, "typetty");
-      if (type.length === 0) {
-        state.transaction = [...state.allTransactions];
-        return;
-      }
-
-      state.transaction = state.allTransactions.filter((obj) => {
-        return type.includes(obj.type);
-      });
+      state.activeFilters.types = action.payload.type;
+      state.filteredTransaction = applyFilters(
+        state.transaction,
+        state.activeFilters
+      );
     },
+
     statusFtn: (state, action: PayloadAction<{ status: string[] }>) => {
-      const status = action.payload.status;
-      console.log(status, "status");
-      if (status.length === 0) {
-        state.transaction = [...state.allTransactions];
-        return;
-      }
-
-      state.transaction = state.allTransactions.filter((obj) => {
-        return status.includes(obj.status);
-      });
+      state.activeFilters.statuses = action.payload.status;
+      state.filteredTransaction = applyFilters(
+        state.transaction,
+        state.activeFilters
+      );
     },
+
+    filterByDateFtn: (
+      state,
+      action: PayloadAction<{ startDate: string; endDate: string }>
+    ) => {
+      state.activeFilters.startDate = action.payload.startDate;
+      state.activeFilters.endDate = action.payload.endDate;
+      state.filteredTransaction = applyFilters(
+        state.transaction,
+        state.activeFilters
+      );
+    },
+
     resetFiltersFtn: (state) => {
-      state.transaction = [...state.allTransactions];
+      state.activeFilters = {
+        search: "",
+        categories: [],
+        types: [],
+        statuses: [],
+        startDate: "",
+        endDate: ""
+      };
+      state.filteredTransaction = [...state.transaction];
     },
-  clearAllData: () =>{
-    return initialState;
-  }
+    clearAllData: (state) => {
+      // return localStorage.clear(), initialState;
+      // localStorage.clear();
+      // return initialState;
 
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user"); 
+      }
+      state.transaction = [];
+      state.filteredTransaction = [];
+      state.activeFilters = {
+        search: "",
+        categories: [],
+        types: [],
+        statuses: [],
+        startDate: "",
+        endDate: ""
+      };
+    }
   }
 });
 

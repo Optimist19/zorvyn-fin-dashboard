@@ -1,14 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-// import { Transaction, TransactionCategory } from '@/lib/types';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from "@/components/ui/dialog";
+import { useState,  } from "react";
+import { toast } from "sonner"
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,7 +23,7 @@ import { Controller, useForm } from "react-hook-form";
 import { TransactionInput, transactionSchema } from "@/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { setTransaction, toggleForm } from "@/globalStore/transactionSlice";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useAppDispatch } from "@/lib/hooks";
 
 const categories: TransactionCategory[] = [
   "Groceries",
@@ -67,6 +61,7 @@ export function TransactionForm() {
     setIsLoading(true);
     dispatch(setTransaction(data));
     dispatch(toggleForm());
+    toast.success("Transaction added successfully", {position: "top-center"});
     form.reset();
     setIsLoading(false);
   };

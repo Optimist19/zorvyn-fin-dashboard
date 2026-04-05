@@ -17,6 +17,8 @@ import ViewerComp from "./viewer-comp";
 import { AdminPanel } from "./admin-panel";
 import Loading from "@/app/loading";
 import { useEffect, useState } from "react";
+import HighestSpending from "./highest-spending";
+import MonthlyComparison from "./monthly-comparison";
 
 export function Dashboard() {
   const { transaction, role } = useAppSelector((state) => state.transaction);
@@ -133,7 +135,7 @@ export function Dashboard() {
                             : "text-red-600 dark:text-red-400"
                         }`}>
                         {trans.type === "income" ? "+" : "-"}$
-                        {(trans.amount as number)?.toFixed(2)}
+                        {trans.amount as number}
                       </span>
                     </div>
                   ))}
@@ -154,6 +156,13 @@ export function Dashboard() {
               <PieChartIncome />
             </>
           )}
+        </section>
+
+        <section>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+            <HighestSpending />
+            <MonthlyComparison />
+          </div>
         </section>
       </main>
     </div>

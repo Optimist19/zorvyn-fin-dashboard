@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,8 @@ import {
   toggleForm
 } from "@/globalStore/transactionSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { set } from "zod";
+import { toast } from "sonner";
 
 const CATEGORIES: TransactionCategory[] = [
   "Groceries",
@@ -43,10 +45,9 @@ const CATEGORIES: TransactionCategory[] = [
 
 function EditTransactionForm({ id }: { id: string }) {
   const dispatch = useAppDispatch();
-  const { transaction, isEditFormOpen } = useAppSelector(
+  const { isEditFormOpen, transaction } = useAppSelector(
     (state) => state.transaction
   );
-  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<TransactionInput>({
     resolver: zodResolver(transactionSchema),
@@ -72,12 +73,15 @@ function EditTransactionForm({ id }: { id: string }) {
         status: transactionIdData.status
       });
     }
-  }, [isEditFormOpen, transaction, id]);
+  }, [isEditFormOpen, id]);
 
   const updateTransaction = (data: TransactionInput) => {
     console.log(data);
     dispatch(setUpdateTransaction({ ...data, id }));
     dispatch(EditFormModal());
+    toast.success("Transaction updated successfully", {
+      position: "top-center"
+    });
 
     form.reset();
   };

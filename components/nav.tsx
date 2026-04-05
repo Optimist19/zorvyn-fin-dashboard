@@ -9,12 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { Moon, Sun, LogOut, UserCog } from "lucide-react";
 import { Button } from "./ui/button";
 import { ModeToggle } from "./mode-toggle";
 import { useState } from "react";
 import { UserRole } from "@/types";
-import { set } from "react-hook-form";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { changeRole } from "@/globalStore/transactionSlice";
 import Image from "next/image";

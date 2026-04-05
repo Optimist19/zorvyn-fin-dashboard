@@ -56,25 +56,23 @@ function FilterComp() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
-  const categoryHandle = (category: string) => {
-    console.log(category, "caty");
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    );
+const categoryHandle = (category: string) => {
+  const next = selectedCategories.includes(category)
+    ? selectedCategories.filter((c) => c !== category)
+    : [...selectedCategories, category];
 
-    dispatch(filterByCategoryFtn({ category: selectedCategories }));
-  };
+  setSelectedCategories(next);
+  dispatch(filterByCategoryFtn({ category: next })); // ✅ uses updated value
+};
 
-  const typeHandle = (type: string) => {
-    console.log(type, "type");
-    setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((c) => c !== type) : [...prev, type]
-    );
+const typeHandle = (type: string) => {
+  const next = selectedTypes.includes(type)
+    ? selectedTypes.filter((c) => c !== type)
+    : [...selectedTypes, type];
 
-    dispatch(filterByTypeFtn({ type: selectedTypes }));
-  };
+  setSelectedTypes(next);
+  dispatch(filterByTypeFtn({ type: next })); 
+};
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const nextDateFilter = {
@@ -94,16 +92,14 @@ function FilterComp() {
     dispatch(SearchFtn({ search: e.target.value }));
   };
 
-  const filterByStatusFtn = (status: string) => {
-    console.log(status, "status");
-    setSelectedStatuses((prev) =>
-      prev.includes(status)
-        ? prev.filter((c) => c !== status)
-        : [...prev, status]
-    );
+const filterByStatusFtn = (status: string) => {
+  const next = selectedStatuses.includes(status)
+    ? selectedStatuses.filter((c) => c !== status)
+    : [...selectedStatuses, status];
 
-    dispatch(statusFtn({ status: selectedStatuses }));
-  };
+  setSelectedStatuses(next);
+  dispatch(statusFtn({ status: next })); 
+};
 
   const resetFilters = () => {
     setFilterByDate({ startDate: "", endDate: "" });
@@ -185,7 +181,8 @@ function FilterComp() {
                 <div
                   key={category}
                   className="flex items-center space-x-2 cursor-pointer"
-                  onClick={() => categoryHandle(category)}>
+                  // onClick={() => categoryHandle(category)}
+                  >
                   <Checkbox
                     id={`cat-${category}`}
                     checked={selectedCategories.includes(category)} 
@@ -209,7 +206,8 @@ function FilterComp() {
                 <div
                   key={type}
                   className="flex items-center space-x-2 cursor-pointer"
-                  onClick={() => typeHandle(type)}>
+                  // onClick={() => typeHandle(type)}
+                  >
                   <Checkbox
                     id={`type-${type}`}
                     checked={selectedTypes.includes(type)} 
@@ -235,7 +233,8 @@ function FilterComp() {
                 <div
                   key={status}
                   className="flex items-center space-x-2 cursor-pointer"
-                  onClick={() => filterByStatusFtn(status)}>
+                  // onClick={() => filterByStatusFtn(status)}
+                  >
                   <Checkbox
                     id={`status-${status}`}
                     checked={selectedStatuses.includes(status)} 
